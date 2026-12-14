@@ -1,0 +1,13 @@
+{
+  "name": "gist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": { "start": "node --env-file=.env index.js" },
+  "dependencies": {
+    "@google/genai": "3.9.0",
+    "baileys": "7.2.1",
+    "pino": "^10.0.0"
+  }
+}
