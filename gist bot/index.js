@@ -130,7 +130,8 @@ async function capture(sock, m, content, text, time) {
 async function reply(sock, jid, text) {
   const cmd = text.toLowerCase()
   const send = body => sock.sendMessage(jid, { text: body })
-  if (cmd === 'help') return send('Send *brief* for the last 24 hours, *week* for 7 days, *status* to check me, or just ask a question.')
+  if (cmd === 'help') return send('Send *brief* for the last 24 hours, *week* for 7 days, *status* to check me, *stats* for what I captured, or just ask a question.')
+  if (cmd === 'stats') return send(store.stats())
   if (cmd === 'status') return send(groupId ? `Running. Watching ${GROUP_NAME}.` : `Running, but I cannot find the group "${GROUP_NAME}".`)
 
   const [question, days] =

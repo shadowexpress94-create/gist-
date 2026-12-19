@@ -112,3 +112,24 @@ export async function answer(ai, model, question, opts) {
   })
   return [res.text || 'The AI returned nothing. Try again.', ...notes].join('\n\n')
 }
+
+export function stats(now = Date.now()) {
+  const msgs = readLines(LOG())
+  const day = t => new Date(t).toLocaleDateString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short' })
+  const byDay = new Map()
+  for (const m of msgs) {
+    const d = byDay.get(day(m.time)) || { text: 0, media: 0, read: 0 }
+    if (m.kind) d.media++; else d.text++
+    if (m.file) d.read++
+    byDay.set(day(m.time), d)
+  }
+  const lines = [...byDay].map(([d, v]) => `${d}: ${v.text} text, ${v.media} media (${v.read} readable)`)
+  const gaps = readLines(GAPS()).filter(g => g.to >= now - 7 * DAY)
+  const mb = fs.existsSync(MEDIA()) ? fs.readdirSync(MEDIA()).reduce((n, f) => n + fs.statSync(path.join(MEDIA(), f)).size, 0) / 1e6 : 0
+  return [
+    `*Stats* (kept ${KEEP_DAYS} days)`,
+    ...lines,
+    `Gaps: ${gaps.length}` + gaps.map(g => `\n- offline ${when(g.from)} to ${when(g.to)}`).join(''),
+    `Stored media: ${mb.toFixed(1)} MB`
+  ].join('\n')
+}
