@@ -28,6 +28,7 @@ store.init()
 // Remember when the bot was last connected, so it can admit to gaps.
 const BEAT = path.join(store.DATA, 'heartbeat')
 let online = false
+let firstOpen = true
 let lastSeen = fs.existsSync(BEAT) ? Number(fs.readFileSync(BEAT, 'utf8')) : 0
 const beat = () => { lastSeen = Date.now(); fs.writeFileSync(BEAT, String(lastSeen)) }
 setInterval(() => { if (online) beat() }, 60_000)
@@ -59,7 +60,8 @@ async function start() {
     }
     if (connection === 'open') {
       online = true
-      if (lastSeen && Date.now() - lastSeen > 5 * 60_000) store.addGap(lastSeen, Date.now())
+      if (lastSeen && Date.now() - lastSeen > 5 * 60_000) store.addGap(lastSeen, Date.now(), firstOpen ? 'restart' : 'reconnect')
+      firstOpen = false
       beat()
       const groups = Object.values(await sock.groupFetchAllParticipating())
       const match = groups.filter(g => simplify(g.subject).includes(simplify(GROUP_NAME)))
